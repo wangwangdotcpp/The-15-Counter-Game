@@ -1,3 +1,4 @@
+HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,12 +81,20 @@ h1 {
     border-radius: 50%;
     background: radial-gradient(circle at 30% 25%, #FFF3A6, #FFD447 55%, #D99B00);
     box-shadow: 0 0 15px rgba(255, 212, 71, 0.6);
+    cursor: pointer;
     transition: 0.3s;
+}
+
+.counter:hover {
+    transform: scale(1.15);
+    filter: brightness(1.3);
 }
 
 .counter.removed {
     opacity: 0;
     transform: scale(0.2) rotate(90deg);
+    pointer-events: none;
+    cursor: default;
 }
 
 .turn {
@@ -208,7 +217,7 @@ footer {
 
     <div class="counters" id="counterBoard"></div>
 
-    <div class="turn" id="turn">Computer's Turn</div>
+    <div class="turn" id="turn">Your Turn!</div>
 
     <div class="buttons">
         <button class="take-btn" onclick="playerMove(1)">TAKE 1</button>
@@ -217,7 +226,7 @@ footer {
     </div>
 
     <div class="message" id="message">
-        The computer will take 3 counters first.
+        Click a counter or choose how many to take!
     </div>
 
     <div class="result" id="result"></div>
@@ -240,9 +249,10 @@ footer {
 </div>
 
 <script>
+
 let items = 15;
 let gameOver = false;
-let computerTurn = true;
+let computerTurn = false;
 
 const remainingDisplay = document.getElementById("remaining");
 const counterBoard = document.getElementById("counterBoard");
@@ -251,149 +261,158 @@ const messageDisplay = document.getElementById("message");
 const resultDisplay = document.getElementById("result");
 const buttons = document.querySelectorAll(".take-btn");
 
+// UPDATE GAME DISPLAY
 function updateDisplay() {
-    remainingDisplay.textContent = items;
 
+    remainingDisplay.textContent = items;
     counterBoard.innerHTML = "";
 
     for (let i = 0; i < 15; i++) {
+
         const counter = document.createElement("div");
         counter.className = "counter";
 
         if (i >= items) {
+
             counter.classList.add("removed");
+
+        } else {
+
+            counter.addEventListener("click", function() {
+
+                if (!gameOver && !computerTurn) {
+                    playerMove(1);
+                }
+
+            });
+
         }
 
         counterBoard.appendChild(counter);
     }
+
+    // Disable buttons when there are not enough counters.
+    buttons.forEach(button => {
+
+        const amount = Number(button.textContent.match(/\d+/)[0]);
+
+        button.disabled = gameOver || computerTurn || amount > items;
+
+    });
+
 }
 
+// PLAYER MOVE
 function playerMove(amount) {
+
     if (gameOver || computerTurn) return;
 
-    if (amount < 1 || amount > 3 || amount > items) {
-        return;
-    }
+    if (amount < 1 || amount > 3 || amount > items) return;
 
     items -= amount;
+
     updateDisplay();
 
     messageDisplay.textContent =
         `You took ${amount} counter(s). ${items} remaining.`;
 
     if (items === 0) {
+
         endGame("YOU WIN!", true);
         return;
+
     }
 
     computerTurn = true;
-    buttons.forEach(button => button.disabled = true);
 
-    turnDisplay.textContent = "Computer's Turn";
+    turnDisplay.textContent = "Computer's Turn...";
+
+    updateDisplay();
 
     setTimeout(computerMove, 1000);
+
 }
 
+// COMPUTER MOVE
 function computerMove() {
+
     if (gameOver) return;
 
-    const playerLastMove = 4 - items % 4;
-    let computerTake = 4 - playerLastMove;
+    // Computer leaves a multiple of 4 whenever possible.
+    let computerTake = items % 4;
 
-    // Fallback if no strategic move is available.
-    if (computerTake < 1 || computerTake > 3) {
+    if (computerTake === 0) {
         computerTake = Math.min(3, items);
     }
 
-    computerTake = Math.min(computerTake, items);
+    computerTake = Math.min(computerTake, 3);
 
     items -= computerTake;
+
     updateDisplay();
 
     messageDisplay.textContent =
         `Computer took ${computerTake} counter(s). ${items} remaining.`;
 
     if (items === 0) {
+
         endGame("COMPUTER WINS!", false);
         return;
+
     }
 
     computerTurn = false;
+
     turnDisplay.textContent = "Your Turn!";
 
-    buttons.forEach(button => {
-        button.disabled = false;
-    });
+    updateDisplay();
 
-    buttons.forEach(button => {
-        const amount = Number(button.textContent.match(/\d+/)[0]);
-        button.disabled = amount > items;
-    });
 }
 
+// END GAME
 function endGame(text, playerWon) {
+
     gameOver = true;
+    computerTurn = false;
 
     turnDisplay.textContent = "GAME OVER";
 
     resultDisplay.textContent = text;
-    resultDisplay.className = "result " +
-        (playerWon ? "win" : "lose");
+
+    resultDisplay.className =
+        "result " + (playerWon ? "win" : "lose");
 
     messageDisplay.textContent = playerWon
         ? "Congratulations! You took the last counter!"
         : "The computer took the last counter!";
 
-    buttons.forEach(button => button.disabled = true);
+    updateDisplay();
+
 }
 
+// RESTART GAME
 function restartGame() {
+
     items = 15;
     gameOver = false;
-    computerTurn = true;
+    computerTurn = false;
 
     resultDisplay.textContent = "";
     resultDisplay.className = "result";
 
-    buttons.forEach(button => button.disabled = true);
+    turnDisplay.textContent = "Your Turn!";
 
-    turnDisplay.textContent = "Computer's Turn";
-    messageDisplay.textContent = "Computer took 3 counters.";
+    messageDisplay.textContent =
+        "New game started! Click a counter to remove it.";
 
-    items -= 3;
     updateDisplay();
 
-    setTimeout(() => {
-        if (!gameOver) {
-            computerTurn = false;
-            turnDisplay.textContent = "Your Turn!";
-
-            buttons.forEach(button => {
-                button.disabled = false;
-            });
-        }
-    }, 1000);
 }
 
 // START GAME
 updateDisplay();
-buttons.forEach(button => button.disabled = true);
-
-setTimeout(() => {
-    items -= 3;
-    updateDisplay();
-
-    messageDisplay.textContent =
-        "Computer took 3 counters. Your turn!";
-
-    computerTurn = false;
-    turnDisplay.textContent = "Your Turn!";
-
-    buttons.forEach(button => button.disabled = false);
-}, 1000);
 
 </script>
 
 </body>
 </html>
-
