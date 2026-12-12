@@ -261,4 +261,139 @@ function updateDisplay() {
         counter.className = "counter";
 
         if (i >= items) {
-            counter.classList.add("remo
+            counter.classList.add("removed");
+        }
+
+        counterBoard.appendChild(counter);
+    }
+}
+
+function playerMove(amount) {
+    if (gameOver || computerTurn) return;
+
+    if (amount < 1 || amount > 3 || amount > items) {
+        return;
+    }
+
+    items -= amount;
+    updateDisplay();
+
+    messageDisplay.textContent =
+        `You took ${amount} counter(s). ${items} remaining.`;
+
+    if (items === 0) {
+        endGame("YOU WIN!", true);
+        return;
+    }
+
+    computerTurn = true;
+    buttons.forEach(button => button.disabled = true);
+
+    turnDisplay.textContent = "Computer's Turn";
+
+    setTimeout(computerMove, 1000);
+}
+
+function computerMove() {
+    if (gameOver) return;
+
+    const playerLastMove = 4 - items % 4;
+    let computerTake = 4 - playerLastMove;
+
+    // Fallback if no strategic move is available.
+    if (computerTake < 1 || computerTake > 3) {
+        computerTake = Math.min(3, items);
+    }
+
+    computerTake = Math.min(computerTake, items);
+
+    items -= computerTake;
+    updateDisplay();
+
+    messageDisplay.textContent =
+        `Computer took ${computerTake} counter(s). ${items} remaining.`;
+
+    if (items === 0) {
+        endGame("COMPUTER WINS!", false);
+        return;
+    }
+
+    computerTurn = false;
+    turnDisplay.textContent = "Your Turn!";
+
+    buttons.forEach(button => {
+        button.disabled = false;
+    });
+
+    buttons.forEach(button => {
+        const amount = Number(button.textContent.match(/\d+/)[0]);
+        button.disabled = amount > items;
+    });
+}
+
+function endGame(text, playerWon) {
+    gameOver = true;
+
+    turnDisplay.textContent = "GAME OVER";
+
+    resultDisplay.textContent = text;
+    resultDisplay.className = "result " +
+        (playerWon ? "win" : "lose");
+
+    messageDisplay.textContent = playerWon
+        ? "Congratulations! You took the last counter!"
+        : "The computer took the last counter!";
+
+    buttons.forEach(button => button.disabled = true);
+}
+
+function restartGame() {
+    items = 15;
+    gameOver = false;
+    computerTurn = true;
+
+    resultDisplay.textContent = "";
+    resultDisplay.className = "result";
+
+    buttons.forEach(button => button.disabled = true);
+
+    turnDisplay.textContent = "Computer's Turn";
+    messageDisplay.textContent = "Computer took 3 counters.";
+
+    items -= 3;
+    updateDisplay();
+
+    setTimeout(() => {
+        if (!gameOver) {
+            computerTurn = false;
+            turnDisplay.textContent = "Your Turn!";
+
+            buttons.forEach(button => {
+                button.disabled = false;
+            });
+        }
+    }, 1000);
+}
+
+// START GAME
+updateDisplay();
+buttons.forEach(button => button.disabled = true);
+
+setTimeout(() => {
+    items -= 3;
+    updateDisplay();
+
+    messageDisplay.textContent =
+        "Computer took 3 counters. Your turn!";
+
+    computerTurn = false;
+    turnDisplay.textContent = "Your Turn!";
+
+    buttons.forEach(button => button.disabled = false);
+}, 1000);
+
+</script>
+
+</body>
+</html>
+
