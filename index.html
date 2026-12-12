@@ -1,4 +1,3 @@
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -79,7 +78,12 @@ h1 {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, #FFF3A6, #FFD447 55%, #D99B00);
+    background: radial-gradient(
+        circle at 30% 25%,
+        #FFF3A6,
+        #FFD447 55%,
+        #D99B00
+    );
     box-shadow: 0 0 15px rgba(255, 212, 71, 0.6);
     cursor: pointer;
     transition: 0.3s;
@@ -94,7 +98,6 @@ h1 {
     opacity: 0;
     transform: scale(0.2) rotate(90deg);
     pointer-events: none;
-    cursor: default;
 }
 
 .turn {
@@ -208,7 +211,10 @@ footer {
 <div class="game-container">
 
     <h1>15-COUNTER CHALLENGE</h1>
-    <p class="subtitle">The Ultimate Math Strategy Game</p>
+
+    <p class="subtitle">
+        The Ultimate Math Strategy Game
+    </p>
 
     <div class="status">
         <h2>COUNTERS LEFT</h2>
@@ -217,12 +223,22 @@ footer {
 
     <div class="counters" id="counterBoard"></div>
 
-    <div class="turn" id="turn">Your Turn!</div>
+    <div class="turn" id="turn">
+        Your Turn!
+    </div>
 
     <div class="buttons">
-        <button class="take-btn" onclick="playerMove(1)">TAKE 1</button>
-        <button class="take-btn" onclick="playerMove(2)">TAKE 2</button>
-        <button class="take-btn" onclick="playerMove(3)">TAKE 3</button>
+        <button class="take-btn" onclick="playerMove(1)">
+            TAKE 1
+        </button>
+
+        <button class="take-btn" onclick="playerMove(2)">
+            TAKE 2
+        </button>
+
+        <button class="take-btn" onclick="playerMove(3)">
+            TAKE 3
+        </button>
     </div>
 
     <div class="message" id="message">
@@ -254,30 +270,41 @@ let items = 15;
 let gameOver = false;
 let computerTurn = false;
 
-const remainingDisplay = document.getElementById("remaining");
-const counterBoard = document.getElementById("counterBoard");
-const turnDisplay = document.getElementById("turn");
-const messageDisplay = document.getElementById("message");
-const resultDisplay = document.getElementById("result");
-const buttons = document.querySelectorAll(".take-btn");
+const remainingDisplay =
+    document.getElementById("remaining");
 
-// UPDATE GAME DISPLAY
+const counterBoard =
+    document.getElementById("counterBoard");
+
+const turnDisplay =
+    document.getElementById("turn");
+
+const messageDisplay =
+    document.getElementById("message");
+
+const resultDisplay =
+    document.getElementById("result");
+
+const buttons =
+    document.querySelectorAll(".take-btn");
+
+
+// UPDATE DISPLAY
 function updateDisplay() {
 
     remainingDisplay.textContent = items;
+
     counterBoard.innerHTML = "";
 
     for (let i = 0; i < 15; i++) {
 
         const counter = document.createElement("div");
+
         counter.className = "counter";
 
-        if (i >= items) {
+        if (i < items) {
 
-            counter.classList.add("removed");
-
-        } else {
-
+            // MAKE EVERY SPRITE CLICKABLE
             counter.addEventListener("click", function() {
 
                 if (!gameOver && !computerTurn) {
@@ -286,21 +313,30 @@ function updateDisplay() {
 
             });
 
+        } else {
+
+            counter.classList.add("removed");
+
         }
 
         counterBoard.appendChild(counter);
+
     }
 
-    // Disable buttons when there are not enough counters.
+    // BUTTON CONTROL
     buttons.forEach(button => {
 
-        const amount = Number(button.textContent.match(/\d+/)[0]);
+        const amount = Number(
+            button.textContent.match(/\d+/)[0]
+        );
 
-        button.disabled = gameOver || computerTurn || amount > items;
+        button.disabled =
+            gameOver || computerTurn || amount > items;
 
     });
 
 }
+
 
 // PLAYER MOVE
 function playerMove(amount) {
@@ -319,6 +355,7 @@ function playerMove(amount) {
     if (items === 0) {
 
         endGame("YOU WIN!", true);
+
         return;
 
     }
@@ -333,12 +370,13 @@ function playerMove(amount) {
 
 }
 
+
 // COMPUTER MOVE
 function computerMove() {
 
     if (gameOver) return;
 
-    // Computer leaves a multiple of 4 whenever possible.
+    // Strategic computer move
     let computerTake = items % 4;
 
     if (computerTake === 0) {
@@ -357,6 +395,7 @@ function computerMove() {
     if (items === 0) {
 
         endGame("COMPUTER WINS!", false);
+
         return;
 
     }
@@ -369,10 +408,12 @@ function computerMove() {
 
 }
 
+
 // END GAME
 function endGame(text, playerWon) {
 
     gameOver = true;
+
     computerTurn = false;
 
     turnDisplay.textContent = "GAME OVER";
@@ -390,14 +431,18 @@ function endGame(text, playerWon) {
 
 }
 
+
 // RESTART GAME
 function restartGame() {
 
     items = 15;
+
     gameOver = false;
+
     computerTurn = false;
 
     resultDisplay.textContent = "";
+
     resultDisplay.className = "result";
 
     turnDisplay.textContent = "Your Turn!";
@@ -408,6 +453,7 @@ function restartGame() {
     updateDisplay();
 
 }
+
 
 // START GAME
 updateDisplay();
